@@ -3,117 +3,412 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESP32-RF-SWORD // Web Installer</title>
+    <title>ESP32-RF-SWORD Web Installer</title>
+    <meta name="description" content="One-click in-browser firmware installer for ESP32-RF-SWORD. Flash the RF research and spectrum-analysis firmware to ESP32, ESP32-C3, ESP32-S3, or ESP32-C6 over USB using Web Serial. No command-line tools required.">
+
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="RF Sword" />
     <link rel="manifest" href="/site.webmanifest" />
-    <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+
+    <meta property="og:title" content="ESP32-RF-SWORD Web Installer">
+    <meta property="og:description" content="Flash ESP32-RF-SWORD firmware from your browser over USB. Supports ESP32, ESP32-C3, ESP32-S3, and ESP32-C6.">
+    <meta property="og:type" content="website">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+    <script type="module" src="https://unpkg.com/esp-web-tools@10.0.3/dist/web/install-button.js?module"></script>
+
     <style>
         :root {
-            --bg-dark: #070a0f;
-            --bg-card: #0d121c;
-            --border-color: #1e293b;
-            --accent-cyan: #00f0ff;
-            --text-main: #e2e8f0;
-            --text-dim: #94a3b8;
-            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --void: #04060a;
+            --void-2: #070b12;
+            --panel: #0b1019;
+            --panel-2: #0e1420;
+            --line: #1a2434;
+            --line-bright: #243247;
+            --cyan: #00f0ff;
+            --cyan-dim: #0a8a94;
+            --magenta: #ff2e63;
+            --amber: #ffb000;
+            --ink: #dfe7f2;
+            --ink-2: #8da0b8;
+            --ink-3: #5b6b82;
+            --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+            --body: "Inter", system-ui, -apple-system, sans-serif;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; min-width: 0; }
+        html { scroll-behavior: smooth; }
         body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(1200px 520px at 50% -140px, rgba(0,240,255,0.12), transparent 70%),
+                radial-gradient(900px 600px at 85% 8%, rgba(255,46,99,0.07), transparent 65%),
+                var(--void);
+            color: var(--ink);
+            font-family: var(--body);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: clip;
+        }
+
+        .wrap {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 max(5vw, 18px);
+        }
+
+        /* ---- Header ---- */
+        .topbar {
             display: flex;
-            justify-content: center;
             align-items: center;
-            padding: 20px;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 22px 0 10px;
         }
-
-        .flasher-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            max-width: 600px;
-            width: 100%;
-            padding: 32px;
+        .mark {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            text-align: center;
-            gap: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            gap: 11px;
+            font-family: var(--display);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            font-size: 16px;
         }
-
-        .brand-icon {
-            font-size: 48px;
-            color: var(--accent-cyan);
-            filter: drop-shadow(0 0 12px var(--accent-cyan));
+        .mark img { width: 26px; height: 26px; display: block; filter: drop-shadow(0 0 8px rgba(0,240,255,0.55)); }
+        .ghlink {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--ink-2);
+            text-decoration: none;
+            border: 1px solid var(--line);
+            padding: 7px 13px;
+            border-radius: 7px;
+            transition: border-color .18s, color .18s;
+            white-space: nowrap;
         }
+        .ghlink:hover { border-color: var(--cyan-dim); color: var(--cyan); }
 
+        /* ---- Hero ---- */
+        .hero { padding: 40px 0 8px; text-align: center; }
+        .eyebrow {
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: 0.34em;
+            color: var(--cyan);
+            text-transform: uppercase;
+            margin: 0 0 18px;
+            opacity: .9;
+        }
         h1 {
-            font-family: var(--font-mono);
-            font-size: 24px;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: clamp(38px, 9vw, 72px);
+            line-height: 0.98;
+            margin: 0;
+            letter-spacing: -0.01em;
+            color: #fff;
+            text-shadow: 0 0 44px rgba(0,240,255,0.22);
+        }
+        h1 .sep { color: var(--cyan); }
+        .tagline {
+            margin: 18px auto 0;
+            max-width: 46ch;
+            color: var(--ink-2);
+            font-size: clamp(15px, 2.4vw, 18px);
+        }
+
+        /* ---- Spectrum motif ---- */
+        .spectrum {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 86px;
+            margin: 30px auto 0;
+            max-width: 560px;
+            padding: 0 2px;
+        }
+        .spectrum i {
+            flex: 1 1 0;
+            background: linear-gradient(to top, var(--cyan-dim), var(--cyan));
+            border-radius: 2px 2px 0 0;
+            height: var(--h, 20%);
+            opacity: .85;
+            transform-origin: bottom;
+            animation: rise .9s cubic-bezier(.2,.7,.3,1) both;
+            animation-delay: var(--d, 0s);
+            box-shadow: 0 0 10px rgba(0,240,255,0.25);
+        }
+        @keyframes rise { from { transform: scaleY(0.04); opacity: .2; } to { transform: scaleY(1); opacity: .85; } }
+        @media (prefers-reduced-motion: reduce) { .spectrum i { animation: none; } }
+
+        /* ---- Install deck ---- */
+        .deck {
+            margin: 38px 0 0;
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line-bright);
+            border-radius: 16px;
+            padding: clamp(22px, 4vw, 34px);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+        .deck-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .deck-head h2 {
+            font-family: var(--display);
+            font-weight: 600;
+            font-size: 20px;
+            margin: 0;
             color: #fff;
         }
-
-        p {
-            color: var(--text-dim);
-            font-size: 14px;
-            line-height: 1.6;
+        .ver {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--cyan);
+            border: 1px solid var(--cyan-dim);
+            border-radius: 20px;
+            padding: 3px 11px;
         }
 
-        .instructions {
-            background: #04060a;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 16px;
-            text-align: left;
-            width: 100%;
-            font-size: 13px;
-            font-family: var(--font-mono);
-            color: #cbd5e1;
+        .steps {
+            list-style: none;
+            counter-reset: s;
+            margin: 0 0 24px;
+            padding: 0;
+            display: grid;
+            gap: 11px;
+        }
+        .steps li {
+            counter-increment: s;
+            display: grid;
+            grid-template-columns: 26px 1fr;
+            gap: 13px;
+            align-items: start;
+            font-size: 14.5px;
+            color: var(--ink);
+        }
+        .steps li::before {
+            content: counter(s);
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--cyan);
+            width: 26px;
+            height: 26px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line-bright);
+            border-radius: 7px;
+            background: var(--void-2);
         }
 
-        .instructions ol {
-            margin-left: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
+        .cta { display: flex; flex-direction: column; align-items: center; gap: 14px; }
         esp-web-install-button {
-            margin-top: 10px;
+            --esp-tools-button-color: #000;
+            --esp-tools-button-text-color: #000;
+        }
+        .flash-btn {
+            background: var(--cyan);
+            color: #001014;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.02em;
+            border: none;
+            padding: 15px 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 0 1px rgba(0,240,255,0.4), 0 10px 30px rgba(0,240,255,0.28);
+            transition: transform .12s ease, box-shadow .18s ease;
+        }
+        .flash-btn:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(0,240,255,0.6), 0 14px 38px rgba(0,240,255,0.4); }
+        .flash-btn:active { transform: translateY(0); }
+        .unsupported {
+            color: var(--magenta);
+            font-size: 13.5px;
+            max-width: 42ch;
+            text-align: center;
+        }
+        .browser-note {
+            font-size: 12.5px;
+            color: var(--ink-3);
+            text-align: center;
+            margin: 2px 0 0;
+        }
+        .browser-note b { color: var(--ink-2); font-weight: 600; }
+
+        /* ---- Boards ---- */
+        .section-label {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: var(--ink-3);
+            margin: 44px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+        .boards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .board {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px 16px 15px;
+            background: var(--panel);
+        }
+        .board .chip {
+            font-family: var(--display);
+            font-weight: 600;
+            font-size: 15.5px;
+            color: #fff;
+        }
+        .board .arch { font-family: var(--mono); font-size: 11.5px; color: var(--cyan); margin-top: 3px; }
+        .board .role { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+
+        /* ---- Caution ---- */
+        .caution {
+            margin: 40px 0 0;
+            border: 1px solid rgba(255,176,0,0.3);
+            border-left: 3px solid var(--amber);
+            border-radius: 10px;
+            background: rgba(255,176,0,0.05);
+            padding: 18px 20px;
+            font-size: 13.5px;
+            color: var(--ink-2);
+        }
+        .caution b { color: var(--amber); font-family: var(--display); font-weight: 600; }
+
+        /* ---- Footer ---- */
+        footer {
+            margin: 44px 0 40px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--ink-3);
+        }
+        footer a { color: var(--ink-2); text-decoration: none; }
+        footer a:hover { color: var(--cyan); }
+        footer .links { display: flex; gap: 20px; flex-wrap: wrap; }
+
+        @media (max-width: 440px) {
+            .boards { grid-template-columns: 1fr; }
+            .spectrum { height: 64px; }
         }
     </style>
 </head>
 <body>
-    <div class="flasher-card">
-        <div class="brand-icon">⚔️</div>
-        <h1>ESP32-RF-SWORD</h1>
-        <p>Official 1-Click In-Browser Firmware Installer for ESP32, ESP32-C3 SuperMini, and ESP32-S3 devices.</p>
-
-        <div class="instructions">
-            <ol>
-                <li>Connect your ESP32 board to your computer via USB.</li>
-                <li>Ensure you are using Chrome, Edge, or an Chromium-based browser.</li>
-                <li>Click <strong>CONNECT</strong> below and select the Serial/COM port.</li>
-                <li>Select <strong>Install ESP32-RF-SWORD</strong> and confirm.</li>
-            </ol>
+    <div class="wrap">
+        <div class="topbar">
+            <span class="mark"><img src="/favicon.svg" alt=""> ESP32-RF-SWORD</span>
+            <a class="ghlink" href="https://github.com/AtaCanYmc/esp32-rf-sword">View source</a>
         </div>
 
-        <esp-web-install-button manifest="manifest.json">
-            <button slot="activate" style="background: #00f0ff; color: #000; font-weight: bold; border: none; padding: 14px 28px; border-radius: 8px; font-size: 16px; cursor: pointer; font-family: monospace;">
-                ⚡ CONNECT & FLASH
-            </button>
-            <span slot="unsupported" style="color: #ff3366; font-size: 14px;">
-                Web Serial API not supported by this browser. Please use Google Chrome or Microsoft Edge.
+        <header class="hero">
+            <p class="eyebrow">Web Serial Firmware Installer</p>
+            <h1>RF<span class="sep">&middot;</span>SWORD</h1>
+            <p class="tagline">Flash the multi-band RF research and spectrum-analysis firmware to your ESP32 straight from the browser. No PlatformIO, no esptool, no terminal.</p>
+
+            <div class="spectrum" aria-hidden="true"></div>
+        </header>
+
+        <section class="deck">
+            <div class="deck-head">
+                <h2>Install firmware</h2>
+                <span class="ver">v0.2.0 <!-- x-release-please-version --></span>
+            </div>
+
+            <ol class="steps">
+                <li><span>Connect the ESP32 board to this computer over USB.</span></li>
+                <li><span>Use Chrome, Edge, or another Chromium browser with Web Serial.</span></li>
+                <li><span>Click <b>Connect &amp; flash</b> and pick the serial port.</span></li>
+                <li><span>Choose <b>Install ESP32-RF-SWORD</b>, then confirm the erase.</span></li>
+            </ol>
+
+            <div class="cta">
+                <esp-web-install-button manifest="manifest.json">
+                    <button class="flash-btn" slot="activate">Connect &amp; flash</button>
+                    <span slot="unsupported" class="unsupported">This browser has no Web Serial API. Open this page in Google Chrome or Microsoft Edge.</span>
+                    <span slot="not-allowed" class="unsupported">Web Serial is blocked. Serve this page over HTTPS or http://localhost and allow serial access.</span>
+                </esp-web-install-button>
+                <p class="browser-note">Supported: <b>Chrome / Edge / Opera 89+</b> &nbsp;&middot;&nbsp; not available in Firefox or Safari.</p>
+            </div>
+        </section>
+
+        <p class="section-label">Supported targets</p>
+        <div class="boards">
+            <div class="board">
+                <div class="chip">ESP32-C3 SuperMini</div>
+                <div class="arch">RISC-V &middot; single core</div>
+                <div class="role">Compact 2.4 GHz engine with CC1101 Sub-GHz.</div>
+            </div>
+            <div class="board">
+                <div class="chip">ESP32 DevKit V1</div>
+                <div class="arch">Xtensa LX6 &middot; dual core</div>
+                <div class="role">Standard board driving up to four nRF24 radios.</div>
+            </div>
+            <div class="board">
+                <div class="chip">ESP32-S3 DevKit</div>
+                <div class="arch">Xtensa LX7 &middot; dual core</div>
+                <div class="role">USB-CDC flashing with expanded GPIO headroom.</div>
+            </div>
+            <div class="board">
+                <div class="chip">ESP32-C6 DevKit</div>
+                <div class="arch">RISC-V &middot; Wi-Fi 6 / 802.15.4</div>
+                <div class="role">Native 2.4 GHz radio with IEEE 802.15.4.</div>
+            </div>
+        </div>
+
+        <div class="caution">
+            <b>Authorized use only.</b> ESP32-RF-SWORD is built for authorized security auditing, academic research, and controlled RF testing inside shielded environments. Unauthorized transmission or interference with wireless networks is illegal under FCC Part 15, RED 2014/53/EU, and ITU regulations. Read <a href="https://github.com/AtaCanYmc/esp32-rf-sword/blob/main/SECURITY.md" style="color:var(--amber)">the ethical-use policy</a> before flashing.
+        </div>
+
+        <footer>
+            <span>ESP32-RF-SWORD &middot; MIT / GPL-2.0</span>
+            <span class="links">
+                <a href="https://github.com/AtaCanYmc/esp32-rf-sword">Repository</a>
+                <a href="https://github.com/AtaCanYmc/esp32-rf-sword/tree/main/docs">Docs</a>
+                <a href="https://github.com/AtaCanYmc/esp32-rf-sword/releases">Releases</a>
             </span>
-        </esp-web-install-button>
+        </footer>
     </div>
+
+    <script>
+    {
+        const bars = 48;
+        const spectrum = document.querySelector('.spectrum');
+        if (spectrum) {
+            let html = '';
+            for (let n = 0; n < bars; n++) {
+                const mid = 1 - Math.abs(n - bars / 2) / (bars / 2);
+                const h = Math.round((12 + mid * 58 + Math.random() * 28));
+                const d = (n * 0.012).toFixed(3);
+                html += '<i style="--h:' + h + '%;--d:' + d + 's"></i>';
+            }
+            spectrum.innerHTML = html;
+        }
+    }
+    </script>
 </body>
 </html>
