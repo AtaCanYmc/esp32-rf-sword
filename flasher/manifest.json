@@ -1,7 +1,6 @@
 {
   "name": "ESP32-RF-SWORD",
   "version": "0.2.0",
-  "home_assistant_domain": "esphome",
   "new_install_prompt_erase": true,
   "builds": [
     {
@@ -27,6 +26,15 @@
       "parts": [
         {
           "path": "esp32-rf-sword-esp32-s3-devkit-merged.bin",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "chipFamily": "ESP32-C6",
+      "parts": [
+        {
+          "path": "esp32-rf-sword-esp32-c6-devkit-merged.bin",
           "offset": 0
         }
       ]

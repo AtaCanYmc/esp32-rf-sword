@@ -11,6 +11,18 @@
           "type": "json",
           "path": "flasher/manifest.json",
           "jsonpath": "$.version"
+        },
+        {
+          "type": "generic",
+          "path": "platformio.ini"
+        },
+        {
+          "type": "generic",
+          "path": "flasher/index.html"
+        },
+        {
+          "type": "generic",
+          "path": "web/index.html"
         }
       ],
       "changelog-sections": [
