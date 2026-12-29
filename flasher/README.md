@@ -20,7 +20,7 @@ A browser-based Progressive Web App (PWA) firmware installer built on [ESP Web T
 
 ## Overview
 
-The Web Flasher allows flashing pre-compiled ESP32-RF-SWORD firmware binaries directly to connected microcontrollers over a USB-to-UART or USB CDC connection without requiring command-line tools (such as Python, esptool, or PlatformIO).
+The Web Flasher allows flashing pre-compiled ESP32-RF-SWORD firmware binaries directly to connected microcontrollers over a USB-to-UART or USB CDC connection without requiring command-line tools such as Python, esptool, or PlatformIO. It targets the ESP32-C3 SuperMini, ESP32 DevKit V1, ESP32-S3 DevKit, and ESP32-C6 DevKit.
 
 The web application is hosted on GitHub Pages at [https://atacanymc.github.io/esp32-rf-sword/](https://atacanymc.github.io/esp32-rf-sword/).
 
@@ -49,32 +49,37 @@ ESP Web Tools parses [manifest.json](manifest.json) to resolve target chipset ar
 {
   "name": "ESP32-RF-SWORD",
   "version": "0.2.0",
-  "home_assistant_domain": "esp32-rf-sword",
   "new_install_prompt_erase": true,
   "builds": [
     {
       "chipFamily": "ESP32-C3",
       "parts": [
-        { "path": "firmware-esp32-c3.bin", "offset": 0 }
+        { "path": "esp32-rf-sword-esp32-c3-supermini-merged.bin", "offset": 0 }
       ]
     },
     {
       "chipFamily": "ESP32",
       "parts": [
-        { "path": "firmware-esp32.bin", "offset": 0 }
+        { "path": "esp32-rf-sword-esp32-devkit-v1-merged.bin", "offset": 0 }
       ]
     },
     {
       "chipFamily": "ESP32-S3",
       "parts": [
-        { "path": "firmware-esp32-s3.bin", "offset": 0 }
+        { "path": "esp32-rf-sword-esp32-s3-devkit-merged.bin", "offset": 0 }
+      ]
+    },
+    {
+      "chipFamily": "ESP32-C6",
+      "parts": [
+        { "path": "esp32-rf-sword-esp32-c6-devkit-merged.bin", "offset": 0 }
       ]
     }
   ]
 }
 ```
 
-Each binary listed at offset `0` is a merged factory image created by `scripts/merge_bin.py` containing bootloader, partition table, and application firmware.
+Each binary listed at offset `0` is a merged factory image created by `scripts/merge_bin.py` containing bootloader, partition table, and application firmware. File names follow the `esp32-rf-sword-<env>-merged.bin` pattern, matching the PlatformIO environments built in [.github/workflows/pages.yml](../.github/workflows/pages.yml). The `version` field is synchronized automatically by Release-Please.
 
 ---
 
