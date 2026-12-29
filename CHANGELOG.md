@@ -4,6 +4,28 @@ All notable changes to the **ESP32-RF-SWORD** framework will be documented in th
 
 ---
 
+## [0.3.0](https://github.com/AtaCanYmc/esp32-rf-sword/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* **flasher:** redesign Web Serial installer landing page ([0d85a27](https://github.com/AtaCanYmc/esp32-rf-sword/commit/0d85a27fb23689049e8a62bcf8339615b3def5c8))
+* premium Web Serial installer landing + version/board sync ([173efeb](https://github.com/AtaCanYmc/esp32-rf-sword/commit/173efebe1631e899ef2bdb9f98751b6befe1fcbc))
+
+
+### Bug Fixes
+
+* **flasher:** add ESP32-C6 build to web installer manifest ([ee9ca12](https://github.com/AtaCanYmc/esp32-rf-sword/commit/ee9ca120507083255d8d79acdedfd2111230b603))
+* **version:** sync firmware and dashboard version to 0.2.0 ([c634646](https://github.com/AtaCanYmc/esp32-rf-sword/commit/c6346461d702677bec53212e800852907d98200b))
+* **web:** rebundle WebAssets.h after dashboard version bump ([d32cc0b](https://github.com/AtaCanYmc/esp32-rf-sword/commit/d32cc0bbf7e12a0363d84b8e429c5e2ceaa065ad))
+
+
+### Documentation
+
+* overhaul repository governance and documentation to production standard ([8c27b45](https://github.com/AtaCanYmc/esp32-rf-sword/commit/8c27b4547361da7e72d473c8cdd8d5c17853cd88))
+* **readme:** replace banner with anti-slop designed header ([#20](https://github.com/AtaCanYmc/esp32-rf-sword/issues/20)) ([70b8693](https://github.com/AtaCanYmc/esp32-rf-sword/commit/70b8693ba118a65e4d725c68644738ef8b3a5b4e))
+* replace key Mermaid diagrams with branded SVG diagrams ([#21](https://github.com/AtaCanYmc/esp32-rf-sword/issues/21)) ([ea72061](https://github.com/AtaCanYmc/esp32-rf-sword/commit/ea7206116dce8bc63a939e4e405773c809e11bd2))
+
 ## [0.2.0](https://github.com/AtaCanYmc/esp32-rf-sword/compare/v0.1.0...v0.2.0) (2026-09-05)
 
 
