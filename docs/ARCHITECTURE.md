@@ -12,38 +12,9 @@ ESP32-RF-SWORD is a modular, multi-radio RF transmission and spectrum research p
 
 ## 2. Multi-Core Task Scheduling and Concurrency
 
-```mermaid
-flowchart TB
-    subgraph ESP32_CHIP ["ESP32 Dual-Core Architecture"]
-        subgraph CORE_1 ["Core 1: Real-Time RF Worker (Priority 24 / Non-Blocking)"]
-            RF_LOOP["Microsecond-Precise SPI Hopping Loop"]
-            CW_GEN["Continuous Wave (CW) Carrier Generation"]
-            COPRIME["Coprime Step Permutation Math"]
-            JITTER["Gaussian Dwell Jitter Generator (10 - 5000 µs)"]
-            NOISE_BLAST["High-Rate Corrupted Frame Blaster"]
-            SPEC_SCAN["Fast 128-Channel RSSI Spectrum Scanner"]
-        end
-
-        subgraph CORE_0 ["Core 0: System Management and Network (Priority 5)"]
-            WEB_SRV["AsyncWebServer (HTTP / REST API / Captive Portal)"]
-            WS_SRV["AsyncWebSocket Telemetry Stream (10 Hz)"]
-            SERIAL_CLI["Interactive ANSI Serial CLI (UART @ 115200)"]
-            OLED_DRV["I2C SSD1306 Graphic Display Driver (4 Hz)"]
-            NVS_SYNC["Flash NVS Preferences Storage Sync"]
-            SAFETY["Hardware Watchdog and Thermal Throttle Check"]
-        end
-
-        subgraph SHARED_BUS ["Thread-Safe Communication Bus"]
-            MUTEX["FreeRTOS Mutex and Semaphores"]
-            ATOMIC["Atomic State Flags and Metrics"]
-        end
-    end
-
-    WEB_SRV <--> ATOMIC
-    SERIAL_CLI <--> ATOMIC
-    RF_LOOP <--> ATOMIC
-    RF_LOOP <--> MUTEX
-```
+<p align="center">
+  <img src="assets/diagrams/architecture-dualcore.svg" alt="ESP32 dual-core runtime: Core 1 RF worker and Core 0 system/network synchronized via shared state" width="100%">
+</p>
 
 ### FreeRTOS Core Separation
 
@@ -141,51 +112,9 @@ where $t_{\min} = 120\,\mu\text{s}$ and $t_{\max} = 180\,\mu\text{s}$ by default
 
 ## 5. Software Layers
 
-```mermaid
-flowchart TD
-    subgraph UI ["Layer 5: Presentation & User Interfaces (ui/)"]
-        direction LR
-        W["WebServerManager<br/>(AsyncWeb / WebSocket / Captive)"]
-        CLI["SerialCLI<br/>(ANSI VT100 Shell)"]
-        DISP["DisplayManager<br/>(I2C SSD1306 HUD)"]
-    end
-
-    subgraph ATTACK ["Layer 4: Attack & Analysis Engine (attack/ & analyzer/)"]
-        direction LR
-        COORD["AttackCoordinator"]
-        SWEEP_MOD["SweepAttack / TargetedAttack / NoiseBurst"]
-        SPEC_MOD["SpectrumScanner / WaterfallBuffer"]
-    end
-
-    subgraph RADIO ["Layer 3: Radio Transceiver Drivers (radio/)"]
-        direction LR
-        NRF_MOD["NRF24Controller (Dual/Quad 2.4GHz)"]
-        CC_MOD["CC1101Controller (Sub-GHz)"]
-        WIFI_MOD["WiFiEngine (802.11 Raw)"]
-        BLE_MOD["BLEEngine (BLE 4.2/5.0)"]
-    end
-
-    subgraph CORE ["Layer 2: Core System & Concurrency (core/)"]
-        direction LR
-        STATE["SystemState"]
-        NVS_MOD["NVSManager"]
-        TASK_MOD["TaskManager"]
-        LOG_MOD["Logger"]
-    end
-
-    subgraph HAL ["Layer 1: Hardware Abstraction (hal/)"]
-        direction LR
-        PINS["PinDefinitions & BoardProfiles"]
-        SPI_MGR["SPIManager (Multiplex & Mutex)"]
-    end
-
-    UI --> CORE
-    UI --> ATTACK
-    ATTACK --> RADIO
-    ATTACK --> CORE
-    RADIO --> HAL
-    CORE --> HAL
-```
+<p align="center">
+  <img src="assets/diagrams/architecture-code-layers.svg" alt="Five code module layers from presentation (ui/) down to hardware abstraction (hal/)" width="100%">
+</p>
 
 1. **Hardware Abstraction Layer (`hal/`)**: Board profile auto-detection (`ESP32-C3`, `ESP32-S3`, `ESP32 DevKit`, `ESP32-C6`), GPIO pin mappings, SPI bus arbitration.
 2. **Radio Engine Layer (`radio/`)**: Low-level register drivers for nRF24L01+, TI CC1101, native ESP32 Wi-Fi raw frame engine, and native BLE advertising engine.

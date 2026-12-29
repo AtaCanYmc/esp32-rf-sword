@@ -98,54 +98,9 @@ ESP32-RF-SWORD replaces single-file monolithic prototypes (such as `pepeangell5/
 
 The runtime architecture separates timing-critical radio transactions from asynchronous networking and user interfaces:
 
-```mermaid
-flowchart TD
-    subgraph UI ["User Interface Layer"]
-        WEB["Web UI (Captive Portal, REST, WebSockets)"]
-        CLI["Serial CLI (VT100 / ANSI @ 115200)"]
-        OLED["OLED Display Driver (SSD1306 via I2C)"]
-    end
-
-    subgraph CORE ["Core Management Layer (Core 0)"]
-        SYS["SystemState (Thread-safe Metrics & Telemetry)"]
-        NVS["NVS Flash Storage Manager"]
-        TASK["FreeRTOS Task Scheduler"]
-    end
-
-    subgraph ATTACK ["RF Engine Layer (Core 1 - Priority 24)"]
-        COORD["AttackCoordinator Engine"]
-        SWEEP["Coprime & Random Sweepers"]
-        TARGET["Protocol Targeter (BLE, Wi-Fi, ZigBee, Drone)"]
-        SPEC["128-Channel Spectrum Scanner"]
-    end
-
-    subgraph HARDWARE ["Hardware Transceivers"]
-        SPI_BUS["High-Speed Shared SPI Bus"]
-        NRF["Dual / Quad nRF24L01+ Transceivers"]
-        CC["TI CC1101 Sub-GHz Module"]
-        NATIVE_WIFI["Native ESP32 802.11 Baseband"]
-        NATIVE_BLE["Native ESP32 BLE Baseband"]
-    end
-
-    WEB -->|WebSocket / HTTP| SYS
-    CLI -->|UART / USB CDC| SYS
-    SYS --> OLED
-    SYS <--> NVS
-    TASK -->|Dispatches Core 1 Task| COORD
-
-    COORD --> SWEEP
-    COORD --> TARGET
-    COORD --> SPEC
-
-    SWEEP --> SPI_BUS
-    TARGET --> SPI_BUS
-    SPEC --> SPI_BUS
-
-    SPI_BUS --> NRF
-    SPI_BUS --> CC
-    COORD --> NATIVE_WIFI
-    COORD --> NATIVE_BLE
-```
+<p align="center">
+  <img src="docs/assets/diagrams/architecture-layers.svg" alt="ESP32-RF-SWORD runtime layers: interfaces, Core 0 system, Core 1 RF engine, and hardware" width="100%">
+</p>
 
 ---
 
