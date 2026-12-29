@@ -67,35 +67,9 @@ flowchart TD
 
 ## WebSocket Lifecycle and Communication Flow
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Researcher Browser
-    participant Captive as Captive Portal / DNS
-    participant WebSrv as AsyncWebServer (Port 80)
-    participant WS as WebSocket (/ws @ 10 Hz)
-    participant Core as SystemState & RF Coordinator
-
-    User->>Captive: Connect to Wi-Fi SSID 'SWORD-SECURITY-PORTAL'
-    Captive-->>User: Redirect to http://192.168.4.1/
-    User->>WebSrv: HTTP GET /
-    WebSrv-->>User: 200 OK (Inlined Web UI Bundle)
-    User->>WS: WebSocket Connect (ws://192.168.4.1/ws)
-    WS-->>User: WS Handshake Accepted
-
-    loop Every 100ms (10 Hz Telemetry Stream)
-        Core->>WS: Read Telemetry, Radios & 128-Ch Spectrum
-        WS-->>User: JSON { type: "telemetry", telemetry: {...}, radios: [...], spectrum: [...] }
-        User->>User: Render Canvas Waterfall & Gauges
-    end
-
-    opt User Triggered Action
-        User->>WS: JSON { action: "set_mode", mode: "SWEEP_COPRIME" }
-        WS->>Core: Update Mode & Reconfigure Radios
-        Core-->>WS: Emit Audit Log
-        WS-->>User: JSON { type: "log", msg: "Mode switched to SWEEP_COPRIME", level: "info" }
-    end
-```
+<p align="center">
+  <img src="assets/diagrams/web-sequence.svg" alt="Web portal connection sequence: captive-portal redirect, HTTP load, and WebSocket telemetry loop" width="100%">
+</p>
 
 ---
 
